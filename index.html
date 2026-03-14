@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>大学城美食地图 · 下课后吃什么，这里帮你决定</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Local CSS -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/map.css">
+  <link rel="stylesheet" href="css/sidebar.css">
+  <link rel="stylesheet" href="css/modal.css">
+  <link rel="stylesheet" href="css/chat.css">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header id="app-header">
+    <div class="header-left">
+      <span class="logo">🍜</span>
+      <div class="header-title">
+        <h1>大学城美食地图</h1>
+        <p class="slogan">下课后吃什么，这里帮你决定</p>
+      </div>
+    </div>
+    <div class="header-center">
+      <nav id="university-tabs">
+        <button class="tab-btn active" data-uni="all">全部</button>
+        <button class="tab-btn" data-uni="sysu" data-color="#A82629">中大</button>
+        <button class="tab-btn" data-uni="scut" data-color="#0052A5">华工</button>
+        <button class="tab-btn" data-uni="gzu"  data-color="#E87722">广大</button>
+        <button class="tab-btn" data-uni="scnu" data-color="#006F51">华师</button>
+        <button class="tab-btn" data-uni="jnu"  data-color="#8B1A4A">暨大</button>
+      </nav>
+    </div>
+    <div class="header-right">
+      <div class="search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="搜索餐厅、菜系..." autocomplete="off">
+        <button id="search-clear" class="search-clear" title="清除">✕</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== FILTER DRAWER ===== -->
+  <div id="filter-drawer">
+    <div id="filter-backdrop"></div>
+    <aside id="filter-sidebar">
+      <div class="sidebar-header">
+        <span>筛选条件</span>
+        <div class="sidebar-header-actions">
+          <button id="reset-filters-btn" class="reset-btn">清除全部</button>
+          <button id="filter-close-btn" class="drawer-close-btn">✕</button>
+        </div>
+      </div>
+
+      <!-- Cuisine Filter -->
+      <div class="filter-section">
+        <div class="filter-title">菜系</div>
+        <div class="cuisine-grid" id="cuisine-filter">
+          <label class="cuisine-tag" data-cuisine="中餐">
+            <input type="checkbox" value="中餐"> <span>🍜 中餐</span>
+          </label>
+          <label class="cuisine-tag" data-cuisine="快餐">
+            <input type="checkbox" value="快餐"> <span>🍔 快餐</span>
+          </label>
+          <label class="cuisine-tag" data-cuisine="甜品奶茶">
+            <input type="checkbox" value="甜品奶茶"> <span>🧋 甜品奶茶</span>
+          </label>
+          <label class="cuisine-tag" data-cuisine="火锅">
+            <input type="checkbox" value="火锅"> <span>🍲 火锅</span>
+          </label>
+          <label class="cuisine-tag" data-cuisine="烧烤">
+            <input type="checkbox" value="烧烤"> <span>🥩 烧烤</span>
+          </label>
+          <label class="cuisine-tag" data-cuisine="日韩">
+            <input type="checkbox" value="日韩"> <span>🍣 日韩</span>
+          </label>
+          <label class="cuisine-tag" data-cuisine="西餐">
+            <input type="checkbox" value="西餐"> <span>🍝 西餐</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Price Filter -->
+      <div class="filter-section">
+        <div class="filter-title">人均价位</div>
+        <div class="price-group" id="price-filter">
+          <button class="price-btn" data-price="1">¥<br><small>&lt;20</small></button>
+          <button class="price-btn" data-price="2">¥¥<br><small>20-60</small></button>
+          <button class="price-btn" data-price="3">¥¥¥<br><small>&gt;60</small></button>
+        </div>
+      </div>
+
+      <!-- Spicy Filter -->
+      <div class="filter-section">
+        <div class="filter-title">辣度</div>
+        <div class="spicy-group" id="spicy-filter">
+          <button class="spicy-btn" data-spicy="-1">全部</button>
+          <button class="spicy-btn" data-spicy="0">不辣</button>
+          <button class="spicy-btn" data-spicy="1">🌶️ 微辣</button>
+          <button class="spicy-btn" data-spicy="2">🌶️🌶️ 中辣</button>
+          <button class="spicy-btn" data-spicy="3">🌶️🌶️🌶️ 重辣</button>
+        </div>
+      </div>
+
+      <!-- Meal Time Filter -->
+      <div class="filter-section">
+        <div class="filter-title">时段</div>
+        <div class="mealtime-group" id="mealtime-filter">
+          <button class="mealtime-btn" data-time="">全部</button>
+          <button class="mealtime-btn" data-time="早餐">☀️ 早餐</button>
+          <button class="mealtime-btn" data-time="午餐">🌤️ 午餐</button>
+          <button class="mealtime-btn" data-time="晚餐">🌆 晚餐</button>
+          <button class="mealtime-btn" data-time="夜宵">🌙 夜宵</button>
+          <button class="mealtime-btn" data-time="下午茶">🍰 下午茶</button>
+        </div>
+      </div>
+
+      <!-- Student Friendly Toggle -->
+      <div class="filter-section">
+        <label class="toggle-label">
+          <input type="checkbox" id="student-friendly-toggle">
+          <span class="toggle-text">🎓 只看学生友好</span>
+        </label>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===== MAIN BODY (2-col) ===== -->
+  <div id="app-body">
+
+    <!-- Left: Map -->
+    <main id="map-container">
+      <div id="map"></div>
+      <div id="map-legend">
+        <div class="legend-title">菜系</div>
+      </div>
+      <div id="campus-indicator" class="campus-indicator hidden"></div>
+    </main>
+
+    <!-- Right: Cards Panel -->
+    <section id="cards-panel">
+
+      <!-- Controls bar -->
+      <div id="panel-controls">
+        <button id="filter-toggle-btn" class="ctrl-btn">
+          <span>☰</span> 筛选
+        </button>
+        <select id="sort-select" class="ctrl-select">
+          <option value="rating">评分最高</option>
+          <option value="distance">离我最近</option>
+          <option value="price-asc">最便宜</option>
+          <option value="price-desc">最贵</option>
+        </select>
+        <button id="random-btn" class="ctrl-btn primary">
+          🎲 随机
+        </button>
+      </div>
+
+      <!-- Scene chips -->
+      <div id="scene-chips-row">
+        <div id="scene-chips">
+          <button class="chip" data-scene="一个人快吃">🧍 一个人</button>
+          <button class="chip" data-scene="宿舍聚餐">👥 聚餐</button>
+          <button class="chip" data-scene="夜宵">🌙 夜宵</button>
+          <button class="chip" data-scene="情侣约会">💑 约会</button>
+          <button class="chip" data-scene="自习补能量">📚 自习</button>
+          <button class="chip" data-scene="下午茶">🍰 下午茶</button>
+          <button class="chip" data-scene="适合请客">🎉 请客</button>
+        </div>
+      </div>
+
+      <!-- Hot Lists -->
+      <div id="hot-lists">
+        <div class="hot-list-tabs">
+          <button class="hot-tab active" data-list="top-rated">⭐ 口碑最佳</button>
+          <button class="hot-tab" data-list="late-night">🌙 夜宵人气</button>
+          <button class="hot-tab" data-list="budget">💰 30元以内</button>
+        </div>
+        <div id="hot-list-content" class="hot-list-content"></div>
+      </div>
+
+      <!-- Restaurant List -->
+      <div id="list-header">
+        <span id="results-count"></span>
+        <div id="active-filter-tags"></div>
+      </div>
+      <div id="restaurant-cards"></div>
+    </section>
+  </div>
+
+  <!-- ===== RESTAURANT MODAL ===== -->
+  <div id="restaurant-modal" class="hidden" role="dialog" aria-modal="true">
+    <div class="modal-overlay" id="modal-overlay"></div>
+    <div class="modal-content">
+      <button class="modal-close" id="modal-close">✕</button>
+
+      <div class="modal-header">
+        <div class="modal-emoji" id="modal-emoji"></div>
+        <div class="modal-title-area">
+          <h2 id="modal-name"></h2>
+          <div id="modal-tags" class="modal-tags"></div>
+        </div>
+        <div class="modal-actions-header">
+          <button class="action-btn" id="fav-btn" title="收藏">🔖 收藏</button>
+          <button class="action-btn" id="want-btn" title="想去">✅ 想去</button>
+        </div>
+      </div>
+
+      <div class="modal-tabs-nav">
+        <button class="modal-tab-btn active" data-tab="overview">概览</button>
+        <button class="modal-tab-btn" data-tab="menu">菜单</button>
+        <button class="modal-tab-btn" data-tab="reviews">评价 <span id="reviews-count-badge"></span></button>
+        <button class="modal-tab-btn" data-tab="distance">距离</button>
+      </div>
+
+      <!-- Tab: Overview -->
+      <div class="modal-tab-content active" id="tab-overview">
+        <div class="overview-meta">
+          <span id="ov-rating"></span>
+          <span id="ov-price"></span>
+          <span id="ov-spicy"></span>
+        </div>
+        <div class="overview-info">
+          <div class="info-row"><span class="info-icon">📍</span><span id="ov-address"></span></div>
+          <div class="info-row"><span class="info-icon">🕐</span><span id="ov-hours"></span></div>
+        </div>
+        <div id="ov-suitable" class="suitable-for"></div>
+        <p id="ov-desc" class="ov-desc"></p>
+        <div id="ov-service-tags" class="service-tags"></div>
+        <div class="signature-reason-box">
+          <span class="reason-label">推荐理由：</span>
+          <span id="ov-reason"></span>
+        </div>
+      </div>
+
+      <!-- Tab: Menu -->
+      <div class="modal-tab-content hidden" id="tab-menu">
+        <div id="menu-items" class="menu-grid"></div>
+      </div>
+
+      <!-- Tab: Reviews -->
+      <div class="modal-tab-content hidden" id="tab-reviews">
+        <div id="reviews-list"></div>
+        <div class="review-form-title">✍️ 写下你的评价</div>
+        <form id="review-form" class="review-form">
+          <div class="form-row">
+            <input type="text" id="review-author" placeholder="你的昵称（可选）" maxlength="20">
+          </div>
+          <div class="form-row star-input-row">
+            <span>评分：</span>
+            <div class="star-input" id="star-input">
+              <span class="star-btn" data-val="1">★</span>
+              <span class="star-btn" data-val="2">★</span>
+              <span class="star-btn" data-val="3">★</span>
+              <span class="star-btn" data-val="4">★</span>
+              <span class="star-btn" data-val="5">★</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <textarea id="review-text" placeholder="说说你的用餐体验..." maxlength="200" rows="3"></textarea>
+            <span class="char-count"><span id="char-remaining">200</span> 字</span>
+          </div>
+          <button type="submit" class="submit-review-btn">提交评价</button>
+        </form>
+      </div>
+
+      <!-- Tab: Distance -->
+      <div class="modal-tab-content hidden" id="tab-distance">
+        <div class="distance-intro">各校步行距离（参考）</div>
+        <div id="distance-list" class="distance-list"></div>
+        <button id="locate-on-map-btn" class="locate-btn">📍 在地图上定位</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== AI RECOMMEND WIDGET ===== -->
+  <div id="recommend-widget">
+    <button id="recommend-fab" class="recommend-fab">
+      <span class="fab-icon">🤖</span>
+      <span class="fab-text">帮我选</span>
+    </button>
+
+    <div id="recommend-panel" class="recommend-panel hidden">
+      <div class="recommend-header">
+        <span>🤖 智能推荐助手</span>
+        <button id="recommend-close">✕</button>
+      </div>
+      <div class="recommend-body">
+        <button id="pick-one-btn" class="pick-one-btn">🎯 帮我选一家！</button>
+        <p class="recommend-hint">或者告诉我需求，支持"不要辣""不想吃火锅"等排除</p>
+
+        <div class="recommend-chips" id="recommend-chips">
+          <button class="rec-chip" data-kw="预算30以内">💰 预算30以内</button>
+          <button class="rec-chip" data-kw="想吃辣">🌶️ 想吃辣</button>
+          <button class="rec-chip" data-kw="一个人吃">🧍 一个人</button>
+          <button class="rec-chip" data-kw="夜宵">🌙 夜宵</button>
+          <button class="rec-chip" data-kw="下午茶甜品">🧋 下午茶</button>
+          <button class="rec-chip" data-kw="聚餐">👥 聚餐</button>
+          <button class="rec-chip" data-kw="约会">💑 约会</button>
+          <button class="rec-chip" data-kw="自习咖啡">☕ 自习续命</button>
+        </div>
+
+        <div class="recommend-input-row">
+          <input type="text" id="recommend-input" placeholder="或者直接描述，如：想吃辣的，预算40...">
+          <button id="recommend-send">推荐</button>
+        </div>
+
+        <div id="recommend-results" class="recommend-results"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RANDOM RESULT TOAST ===== -->
+  <div id="random-toast" class="random-toast hidden">
+    <div class="toast-content">
+      <div class="toast-label">🎲 今天就吃这家！</div>
+      <div id="toast-restaurant" class="toast-restaurant"></div>
+      <button id="toast-view-btn" class="toast-view-btn">查看详情</button>
+      <button id="toast-close-btn" class="toast-close-btn">✕</button>
+    </div>
+  </div>
+
+  <!-- ===== SCRIPTS (dependency order) ===== -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/reviews.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/filters.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/recommend.js"></script>
+
+  <!-- App Init -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      Reviews.init();
+      MapModule.init();
+      Filters.init();
+      UI.init();
+      Recommend.init();
+    });
+  </script>
+</body>
+</html>

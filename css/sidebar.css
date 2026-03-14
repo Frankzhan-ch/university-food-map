@@ -1,0 +1,269 @@
+/* ===== Filter Drawer Overlay ===== */
+#filter-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+}
+
+#filter-drawer.open {
+  pointer-events: auto;
+}
+
+#filter-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(1px);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+#filter-drawer.open #filter-backdrop {
+  opacity: 1;
+}
+
+/* ===== Filter Sidebar (Drawer) ===== */
+#filter-sidebar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 280px;
+  height: 100%;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  overflow-y: auto;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+  padding-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+#filter-drawer.open #filter-sidebar {
+  transform: translateX(0);
+}
+
+/* Sidebar Header */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 14px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.sidebar-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reset-btn {
+  font-size: 11px;
+  color: var(--primary);
+  padding: 3px 8px;
+  border: 1px solid rgba(232,93,4,0.3);
+  border-radius: 100px;
+  transition: all 0.15s;
+}
+
+.reset-btn:hover {
+  background: var(--primary-light);
+}
+
+.drawer-close-btn {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  transition: all 0.15s;
+}
+
+.drawer-close-btn:hover {
+  background: var(--border);
+  color: var(--text-primary);
+}
+
+/* ===== Filter Sections ===== */
+.filter-section {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.filter-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+}
+
+/* Cuisine Grid */
+.cuisine-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.cuisine-tag {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.15s;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.cuisine-tag input[type="checkbox"] {
+  display: none;
+}
+
+.cuisine-tag:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.cuisine-tag.checked {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: white;
+}
+
+/* Price Buttons */
+.price-group {
+  display: flex;
+  gap: 7px;
+}
+
+.price-btn {
+  flex: 1;
+  padding: 7px 4px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+  line-height: 1.4;
+  transition: all 0.15s;
+}
+
+.price-btn small {
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--text-muted);
+  display: block;
+}
+
+.price-btn:hover {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.price-btn.active {
+  border-color: var(--success);
+  background: rgba(16,185,129,0.1);
+  color: var(--success);
+}
+
+/* Spicy Buttons */
+.spicy-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.spicy-btn {
+  padding: 6px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  text-align: left;
+  color: var(--text-primary);
+  transition: all 0.15s;
+}
+
+.spicy-btn:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.spicy-btn.active {
+  border-color: var(--danger);
+  background: rgba(239,68,68,0.08);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Meal Time Buttons */
+.mealtime-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.mealtime-btn {
+  padding: 5px 11px;
+  border: 1.5px solid var(--border);
+  border-radius: 100px;
+  font-size: 11px;
+  color: var(--text-muted);
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.mealtime-btn:hover {
+  border-color: var(--secondary);
+  color: var(--secondary);
+}
+
+.mealtime-btn.active {
+  border-color: var(--secondary);
+  background: rgba(244,140,6,0.1);
+  color: var(--secondary);
+  font-weight: 600;
+}
+
+/* Toggle */
+.toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.toggle-text {
+  font-size: 13px;
+  color: var(--text-primary);
+}
